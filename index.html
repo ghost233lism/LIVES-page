@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0e10">
+<meta name="description" content="LIVES turns monocular video into editable 4D scenes. Orbit a real reconstruction, edit scene layers and compare nine shots with their source footage.">
+<title>LIVES — Lifting In-the-Wild Videos into Editable 4D Scenes</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="preload" href="./media/clips/opening-4k-2a295f2e4183.jpg" as="image">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="#studio"><img src="./mark.svg" alt="" width="34" height="34"><img class="brand-type" src="./wordmark.svg" alt="LIVES"></a>
+    <nav id="nav">
+      <a href="#studio" class="active" data-cn="交互场景">Studio</a>
+      <a href="#examples" data-cn="案例">Examples</a>
+      <a href="#method" data-cn="方法">Method</a>
+      <a href="#results" data-cn="实验">Results</a>
+    </nav>
+    <div class="mast-actions">
+      <button class="language" id="lang"><i data-icon="globe"></i><span data-cn="EN">中文</span></button>
+      <button class="menu" data-label="Navigation|导航" aria-expanded="false" aria-controls="nav"><i data-icon="menu"></i></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="studio" class="studio opening" aria-label="LIVES interactive studio">
+    <div class="set">
+      <div class="atmosphere"></div>
+      <canvas id="webgl" tabindex="0" data-label="3D scene. Drag or use arrow keys to orbit, plus or minus to zoom.|三维场景，可拖动或用方向键旋转，加减号缩放。"></canvas>
+      <canvas class="wire" aria-hidden="true"></canvas>
+      <div class="source" id="clipBox"><video id="footage" poster="./media/clips/opening-4k-2a295f2e4183.jpg" preload="auto" muted playsinline></video></div>
+      <div class="wipe" id="storeWipe" hidden></div>
+      <div class="scrim"></div>
+      <div class="grain"></div>
+      <div class="intro-line" aria-hidden="true"></div>
+    </div>
+    <div class="wrap hero-copy">
+      <h1><span class="title-word"><img src="./wordmark.svg" alt="LIVES"></span>
+        <span class="full-title"><span data-cn="从真实视频到">Lifting In-the-Wild Videos</span><br class="en"><span class="en">into </span><em data-cn="可编辑的四维场景">Editable 4D Scenes</em></span>
+      </h1>
+      <div class="hero-actions">
+        <button id="compare" class="gold-btn"><i data-icon="split"></i><span data-cn="对比原片">Compare</span></button>
+        <button id="replay" class="ghost-btn"><i data-icon="replay"></i><span data-cn="重播开场">Replay intro</span></button>
+      </div>
+    </div>
+    <div class="opening-note wrap">
+      <button id="skip"><span data-cn="进入三维">Skip intro</span><i data-icon="skip"></i></button>
+    </div>
+    <div id="passes" role="group" data-label="Render passes|渲染通道">
+      <button data-pass="beauty"><b></b><span data-cn="材质">Material</span></button>
+      <button data-pass="normal" data-label="View-space normals|相机空间法线"><b></b><span data-cn="法线">Normals</span></button>
+      <button data-pass="depth" data-label="Relative camera depth|相机相对深度"><b></b><span data-cn="深度">Depth</span></button>
+      <button data-pass="semantic" data-label="Semantic groups|语义分区"><b></b><span data-cn="语义">Semantics</span></button>
+      <button data-pass="wire"><b></b><span data-cn="线框">Wire</span></button>
+      <button id="passCompare" data-label="Split view with material · defaults to depth|与材质分屏对比，默认显示深度"><i data-icon="split"></i></button>
+      <button id="passSave" data-label="Save current pass as transparent PNG|保存当前通道为透明 PNG"><i data-icon="save"></i></button>
+      <div class="depth-key" hidden><span data-cn="近">Near</span><b></b><span data-cn="远 · 相对深度">Far · Relative depth</span></div>
+    </div>
+    <div id="passDivider" role="slider" tabindex="0" aria-valuemin="4" aria-valuemax="96" data-label="Compare material and render pass|拖动比较材质与渲染通道" hidden><i data-icon="drag"></i></div>
+    <div id="handles"></div>
+    <div class="cart-tag">
+      <button id="moveCart" data-label="Drag to move the cart or use arrow keys|拖动推车或用方向键移动"><i data-icon="move"></i><span data-cn="挪动推车">Move cart</span></button>
+      <svg width="54" height="46" viewBox="0 0 54 46"><path d="M2 44 35 3h18"/></svg><b></b>
+    </div>
+    <aside id="layerPanel" hidden aria-labelledby="layerTitle">
+      <div class="layer-head">
+        <i data-icon="layers"></i>
+        <h2 id="layerTitle" data-cn="场景图层">Scene layers</h2><output id="layerCount"></output>
+        <button id="showAll" data-cn="全部显示">Show all</button>
+        <button id="closeLayers" data-label="Close layers|收起图层"><i data-icon="close"></i></button>
+      </div>
+      <div id="layerRows"></div>
+    </aside>
+    <div class="viewport-help">
+      <span class="orbit-hint"><i data-icon="orbit"></i><span data-cn="拖动旋转">Drag to orbit</span></span>
+      <span class="zoom-hint"><i data-icon="mouse"></i><span id="zoomhelp" data-cn="滚轮缩放">Scroll to zoom</span></span>
+      <b></b>
+      <button id="layers" aria-controls="layerPanel" aria-expanded="false"><i data-icon="layers"></i><span data-cn="图层">Layers</span><small hidden></small></button>
+      <div class="spread-control">
+        <button id="explode" aria-pressed="false"><i data-icon="box"></i><span data-cn="拆解">Explode</span></button>
+        <input id="separate" type="range" min="0" max="100" value="0" data-label="Layer separation|图层拆解程度">
+      </div>
+      <button id="pins" aria-pressed="true" data-label="Show drag handles|显示拖动点"><i data-icon="scan"></i></button>
+    </div>
+    <div id="compareHead">
+      <button class="ghost-btn" id="back"><i data-icon="back"></i><span data-cn="返回三维">Back to 3D</span></button>
+      <span class="kicker" data-cn="门店递物  /  原始机位">Storefront · Original camera</span>
+    </div>
+    <div class="cue-sheet">
+      <p class="kicker" data-cn="关键帧">Key frames</p>
+      <div>
+        <button data-frame="87"><span data-cn="递出">Offer</span>02.90</button>
+        <button data-frame="162"><span data-cn="交接">Handoff</span>05.41</button>
+        <button data-frame="314"><span data-cn="离开">Departure</span>10.48</button>
+      </div>
+    </div>
+    <div class="fallback-message"  hidden data-cn="当前为视频模式，可拖动分界线查看重建。">Video mode. Drag the divider to inspect the reconstruction.</div>
+    <div class="console wrap">
+      <div id="studioControls"></div>
+    </div>
+  </section>
+  <section id="examples" class="showcase">
+    <div class="wrap">
+      <div class="section-start">
+        <div><p class="kicker" data-cn="02 / 案例">02 / EXAMPLES</p>
+          <h2 class="section-title" data-cn="原片与重建">Video reconstructions</h2></div>
+        <p data-cn="拖动分界线，观察人物的动作、遮挡和场景布局。两侧始终停在同一帧。">Drag the divider to check movement, occlusion and layout at the same instant in both views.</p>
+      </div>
+      <div class="screening">
+        <div class="frame-view">
+          <div id="galleryWipe" class="wipe"></div>
+          <div id="galleryControls"></div>
+        </div>
+        <div class="gallery-notes">
+          <div class="gallery-num"><span class="kicker" id="caseNumber"></span><div class="arrows"><button id="prev" data-label="Previous clip|上一段"><i data-icon="left"></i></button><button id="next" data-label="Next clip|下一段"><i data-icon="right"></i></button></div></div>
+          <div class="case-copy" aria-live="polite"><h3 id="caseName"></h3><p id="caseNote"></p><p id="preRepair" data-cn="修复前版本">Before repair</p></div>
+          <span id="caseMeta"></span>
+        </div>
+      </div>
+      <div class="filmstrip" role="group" id="strip" data-label="Select a clip|选择片段"></div>
+    </div>
+  </section>
+  <div id="research"></div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

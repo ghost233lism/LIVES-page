@@ -1,0 +1,112 @@
+/* Strip scrubbing keeps the active clip visible until pointer release. */
+#strip {user-select:none; -webkit-user-select:none}
+#strip, #strip button {cursor:grab}
+#strip button:focus-visible {outline-offset:-3px}
+#strip button video {pointer-events:none;transition:transform .38s cubic-bezier(.2,.7,.2,1)}
+#strip button span {pointer-events:none}
+#strip.strip-drag, #strip.strip-drag button {cursor:grabbing}
+#strip.strip-drag button {opacity:.46;transition:opacity .13s}
+#strip.strip-drag button[aria-pressed=true] {opacity:.75}
+#strip.strip-drag .strip-target {opacity:1}
+#strip.strip-drag .strip-target::after {box-shadow:inset 0 0 0 2px var(--gold)}
+#strip.strip-drag .strip-target span {color:var(--gold)}
+#strip.strip-drag .strip-target video {transform:scale(1.1)}
+@media (hover:hover) {
+  #strip:not(.strip-drag) button:hover img {transform:scale(1.06)}
+}
+
+/* Animations only run on entry. All final states are the original styles,
+   including when the page opens on an anchor or JS is interrupted. */
+@media (prefers-reduced-motion:no-preference) {
+  .chapter-in {--ease-out:cubic-bezier(.17,.77,.23,1)}
+  .chapter-in .kicker,
+  .chapter-in .section-title {
+    animation:chapter-type .63s var(--ease-out) backwards;
+  }
+  .chapter-in .section-title {animation-delay:65ms}
+  :is(.section-start,.rs-intro).chapter-in>p {animation:chapter-rise .58s var(--ease-out) .14s backwards}
+  .gallery-notes.chapter-in,
+  .rs-steps li.chapter-in,
+  .rs-notes.chapter-in {
+    animation:chapter-rise .6s var(--ease-out) backwards;
+  }
+  .gallery-notes.chapter-in {animation-delay:.09s}
+  @media (min-width:861px) {
+    .rs-steps li:nth-child(2).chapter-in {animation-delay:.085s}
+    .rs-steps li:nth-child(3).chapter-in {animation-delay:.17s}
+  }
+
+  /* A horizontal film gate opens from the middle of the comparison frame. */
+  #galleryWipe.chapter-in {animation:chapter-gate .79s var(--ease-out) backwards}
+  #galleryWipe.chapter-in::before,
+  #galleryWipe.chapter-in::after {
+    content:"";
+    position:absolute;
+    inset:0 0 auto;
+    height:1px;
+    pointer-events:none;
+    z-index:3;
+    background:linear-gradient(90deg,transparent,var(--gold) 30%,#ffedbe,var(--gold) 70%,transparent);
+    box-shadow:0 0 18px 3px #ffb45b80;
+    animation:chapter-edge .79s var(--ease-out) both;
+  }
+  #galleryWipe.chapter-in::after {top:auto;bottom:0;animation-name:chapter-edge-bottom}
+  #strip.chapter-in button {
+    animation:chapter-frame .53s var(--ease-out) calc(var(--frame-index) * 43ms) backwards;
+  }
+  .rs-preview.chapter-in {
+    overflow:hidden;
+    animation:chapter-expose .88s cubic-bezier(.36,0,.16,1) backwards;
+  }
+  .rs-preview.chapter-in::before {
+    content:"";
+    pointer-events:none;
+    position:absolute;
+    inset:0;
+    z-index:1;
+    border-right:2px solid var(--gold);
+    background:linear-gradient(90deg,transparent 82%,#ffb45b55 99%,#fff1c2ac);
+    animation:chapter-scan .88s cubic-bezier(.36,0,.16,1) both;
+  }
+  .rs-scroll.chapter-in tr {animation:chapter-row .42s var(--ease-out) backwards}
+  .rs-scroll.chapter-in tbody tr {animation-delay:.06s}
+  .rs-scroll.chapter-in tbody tr[data-model]:not([hidden])~tr {animation-delay:.12s}
+  .rs-scroll.chapter-in tbody tr.rs-ours {animation-delay:.2s}
+
+  @keyframes chapter-type {
+    from {clip-path:inset(0 0 100%);transform:translateY(.36em);opacity:0}
+    to {clip-path:inset(-8%);transform:none;opacity:1}
+  }
+  @keyframes chapter-rise {
+    from {opacity:0;transform:translateY(20px)}
+    to {opacity:1;transform:none}
+  }
+  @keyframes chapter-gate {
+    from {clip-path:inset(49.8% 0 round 6px)}
+    to {clip-path:inset(0 round 6px)}
+  }
+  @keyframes chapter-edge {
+    from {top:49.8%;opacity:1}
+    to {top:0;opacity:0}
+  }
+  @keyframes chapter-edge-bottom {
+    from {bottom:49.8%;opacity:1}
+    to {bottom:0;opacity:0}
+  }
+  @keyframes chapter-frame {
+    from {opacity:0;transform:translateX(28px) scale(.95)}
+  }
+  @keyframes chapter-expose {
+    from {clip-path:inset(0 100% 0 0 round 6px)}
+    to {clip-path:inset(0 round 6px)}
+  }
+  @keyframes chapter-scan {
+    from {transform:translateX(-100%)}
+    70% {opacity:1}
+    to {transform:none;opacity:0}
+  }
+  @keyframes chapter-row {
+    from {opacity:0;transform:translateY(8px)}
+    to {opacity:1;transform:none}
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.work/
+.DS_Store
+.env
+.env.*
+*.log
+*.pdf
+*.zip
+*.blend
+*.blend1
+*.safetensors
+*.pth
